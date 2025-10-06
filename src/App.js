@@ -33,11 +33,45 @@ const App = () => {
                 <p className="text-slate-200 dark:text-dark text-4xl font-black leading-tight tracking-tighter">
                   Inscripción al Congreso Académico
                 </p>
+                <p className="text-slate-200 dark:text-dark text-2xl font-black leading-tight tracking-tighter">
+                  Información Personal y Académica
+                </p>
                 <img
                   alt="Festival Logo"
                   src={logo}
                 />
               </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="rounded-lg bg-white/5 border border-white/10 p-6 text-left text-slate-200"
+              >
+                <h2 className="text-2xl font-extrabold">INFORMACIÒN Congreso Académico – Festival Nacional de Juventudes Ecuador 2025</h2>
+                <p className="mt-2 text-sm text-slate-100/90 font-semibold">Foros · Mesas de Trabajo · Networking</p>
+
+                <p className="mt-4 text-slate-100">
+                  El Congreso Académico del Festival Nacional de Juventudes Ecuador 2025 busca fomentar la participación activa y propositiva de las juventudes mediante el abordaje de temas estratégicos, generando espacios de intercambio de conocimientos, experiencias y perspectivas con representantes de organizaciones, colectivos y actores institucionales.
+                </p>
+
+                <p className="mt-3 text-slate-100">
+                  Con este encuentro se pretende aportar a la construcción de propuestas sostenibles en beneficio de las comunidades.
+                </p>
+
+                <p className="mt-3 text-slate-100">
+                  El evento contempla 24 foros académicos simultáneos, desarrollados en diversos espacios del Centro Histórico de la ciudad, concebido como el epicentro formativo y cultural del festival.
+                </p>
+
+                <h3 className="mt-4 text-lg font-bold">Ejes Temáticos</h3>
+                <ul className="list-disc list-inside mt-2 ml-2 space-y-1 text-slate-100">
+                  <li>Emprendimiento, gestión de proyectos y educación.</li>
+                  <li>Medio ambiente y sostenibilidad.</li>
+                  <li>Política, ciudadanía y democracia.</li>
+                  <li>Tecnología, innovación y cultura.</li>
+                  <li>Comunicación y generación de contenido.</li>
+                </ul>
+              </motion.div>
+
               <InscripcionForm />
             </div>
           </div>

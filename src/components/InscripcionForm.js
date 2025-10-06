@@ -49,21 +49,22 @@ const InscripcionForm = () => {
   ];  
 
   const mesas = [  
-    'Emprendimiento y gestión',  
-    'Medio ambiente',  
-    'Política y ciudadanía',  
-    'Tecnología e innovación',  
-    'Comunicación y contenido'  
+    'Emprendimiento, gestión de proyectos y educación.',  
+    'Medio ambiente y sostenibilidad.',  
+    'Política, ciudadanía y democracia.',  
+    'Tecnología, innovación y cultura.',  
+    'Comunicación y generación de contenido.'  
   ];  
 
   // Beneficios/inclusiones con icono asociado
   const benefits = [
-    { icon: 'how_to_reg', text: 'Registro y certificación' },
-    { icon: 'card_giftcard', text: 'Kit de bienvenida' },
-    { icon: 'lunch_dining', text: 'Box lunch y almuerzo' },
-    { icon: 'groups', text: 'Participación en mesas de trabajo' },
-    { icon: 'photo_camera', text: 'Recuerdo conmemorativo' },
-    { icon: 'celebration', text: 'Actividad de integración' }
+    { icon: 'how_to_reg', text: 'Registro de participantes y entrega de souvenirs institucionales personalizados.' },
+    { icon: 'card_membership', text: 'Certificación con aval nacional e internacional (académico y gubernamental).' },
+    { icon: 'card_giftcard', text: 'Kit de bienvenida (carpeta institucional, bolígrafo corporativo y material complementario).' },
+    { icon: 'lunch_dining', text: 'Box lunch en horario matutino. y almuerzo típico ecuatoriano.' },
+    { icon: 'groups', text: 'Participación en mesas de trabajo y espacios de networking con actores estratégicos.' },
+    { icon: 'photo_camera', text: 'Entrega de recuerdo conmemorativo del evento' },
+    { icon: 'celebration', text: 'Actividad de integración privada en el establecimiento “La Bienvenida – ¡Que Viva Cuenca por sus Fiestas!”.' }
   ];
 
   const handleChange = (e) => {  
