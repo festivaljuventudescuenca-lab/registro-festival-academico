@@ -26,3 +26,10 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+
+# other files
+Festival de juventudes.code-workspace
+./Festival de juventudes.code-workspace
+.DS_Store
+.vscode/
