@@ -203,25 +203,53 @@ const InscripcionForm = () => {
 
     setLoading(true);
     try {
-      const { error: insertError } = await supabase
-        .from('Inscripciones')
-        .insert([{ 
-          Nombres: formData.Nombres.trim(),
-          Apellidos: formData.Apellidos.trim(),
-          Cedula: formData.Cedula,
-          Edad: parseInt(formData.Edad),
-          Provincia: formData.Provincia,
-          Canton: formData.Canton.trim(),
-          Barrio: formData.Barrio.trim(),
-          Email: formData.Email.toLowerCase().trim(),
-          Celular: formData.Celular,
-          Motivacion: formData.Motivacion.trim(),
-          MesaSelected: formData.MesaSelected,
-          RazonMesa: formData.RazonMesa.trim(),
-          Comprobante: formData.Comprobante
-        }]);
+        // Verificar si la cédula ya está registrada
+        const { data: existing, error: selectError } = await supabase
+          .from('Inscripciones')
+          .select('id')
+          .eq('Cedula', formData.Cedula)
+          .limit(1);
 
-      if (insertError) throw new Error(`Error en base de datos: ${insertError.message}`);
+        if (selectError) throw new Error(`Error al consultar cédula: ${selectError.message}`);
+
+        if (existing && existing.length > 0) {
+          // Ya existe una inscripción con esa cédula
+          setErrors({ Cedula: 'La cédula ya está registrada. Si crees que es un error, contáctanos.' , general: 'No se pudo completar la inscripción porque la cédula ya existe.' });
+          scrollToField('Cedula');
+          setLoading(false);
+          return;
+        }
+
+        const { error: insertError } = await supabase
+          .from('Inscripciones')
+          .insert([{ 
+            Nombres: formData.Nombres.trim(),
+            Apellidos: formData.Apellidos.trim(),
+            Cedula: formData.Cedula,
+            Edad: parseInt(formData.Edad),
+            Provincia: formData.Provincia,
+            Canton: formData.Canton.trim(),
+            Barrio: formData.Barrio.trim(),
+            Email: formData.Email.toLowerCase().trim(),
+            Celular: formData.Celular,
+            Motivacion: formData.Motivacion.trim(),
+            MesaSelected: formData.MesaSelected,
+            RazonMesa: formData.RazonMesa.trim(),
+            Comprobante: formData.Comprobante
+          }]);
+
+      if (insertError) {
+        // Manejar conflicto de unicidad (condición de carrera eventual)
+        const msg = insertError.message || '';
+        const code = insertError.code || '';
+        if (code === '23505' || /duplicate key|duplicate entry|unique constraint|already exists|duplicate/i.test(msg)) {
+          setErrors({ Cedula: 'La cédula ya está registrada. Si crees que es un error, contáctanos.' , general: 'No se pudo completar la inscripción porque la cédula ya existe.' });
+          scrollToField('Cedula');
+          setLoading(false);
+          return;
+        }
+        throw new Error(`Error en base de datos: ${insertError.message}`);
+      }
 
   setSuccess(true);
   // Mostrar popup informativo sobre verificación y grupo de WhatsApp
