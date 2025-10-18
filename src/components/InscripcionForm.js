@@ -44,7 +44,7 @@ const InscripcionForm = () => {
     { icon: 'how_to_reg', text: 'Registro de participantes y entrega de souvenirs institucionales personalizados.' },
     { icon: 'card_membership', text: 'Certificación con aval nacional e internacional (académico y gubernamental).' },
     { icon: 'card_giftcard', text: 'Kit de bienvenida (carpeta institucional, bolígrafo corporativo y material complementario).' },
-    { icon: 'lunch_dining', text: 'Box lunch en horario matutino. y almuerzo típico ecuatoriano.' },
+    { icon: 'lunch_dining', text: 'Box lunch en horario matutino.' },
     { icon: 'groups', text: 'Participación en mesas de trabajo y espacios de networking con actores estratégicos.' },
     { icon: 'photo_camera', text: 'Entrega de recuerdo conmemorativo del evento' },
     { icon: 'celebration', text: 'Actividad de integración privada en el establecimiento “La Bienvenida – ¡Que Viva Cuenca por sus Fiestas!”.' }
