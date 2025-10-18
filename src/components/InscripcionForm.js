@@ -16,29 +16,12 @@ const InscripcionForm = () => {
     Celular: '',  
     Motivacion: '',  
     MesaSelected: '',  
-    RazonMesa: '',  
-    Comprobante: null  
+    RazonMesa: ''  
   });  
   const [errors, setErrors] = useState({});  
   const [loading, setLoading] = useState(false);  
   const [success, setSuccess] = useState(false);  
   const [showVerifiedPopup, setShowVerifiedPopup] = useState(false);
-  const [filePreview, setFilePreview] = useState(null);  
-  const [file, setFile] = useState(null);  
-  // Estado para feedback de copiado de cuentas (número y cédula por cada cuenta)
-  const [copied, setCopied] = useState({ pichincha_num: false, pichincha_ced: false, jep_num: false, jep_ced: false });
-
-  // Copiar al portapapeles con feedback temporal
-  const copyToClipboard = async (text, key) => {
-    try {
-      await navigator.clipboard.writeText(String(text));
-      setCopied(prev => ({ ...prev, [key]: true }));
-      setTimeout(() => setCopied(prev => ({ ...prev, [key]: false })), 1800);
-    } catch (err) {
-      console.error('Error copiando al portapapeles:', err);
-      alert('No se pudo copiar automáticamente; por favor selecciona y copia manualmente.');
-    }
-  };
 
   const provincias = [  
     'Azuay', 'Bolívar', 'Cañar', 'Carchi', 'Chimborazo', 'Cotopaxi', 'El Oro',  
@@ -61,7 +44,7 @@ const InscripcionForm = () => {
     { icon: 'how_to_reg', text: 'Registro de participantes y entrega de souvenirs institucionales personalizados.' },
     { icon: 'card_membership', text: 'Certificación con aval nacional e internacional (académico y gubernamental).' },
     { icon: 'card_giftcard', text: 'Kit de bienvenida (carpeta institucional, bolígrafo corporativo y material complementario).' },
-    { icon: 'lunch_dining', text: 'Box lunch en horario matutino. y almuerzo típico ecuatoriano.' },
+    { icon: 'lunch_dining', text: 'Box lunch en horario matutino.' },
     { icon: 'groups', text: 'Participación en mesas de trabajo y espacios de networking con actores estratégicos.' },
     { icon: 'photo_camera', text: 'Entrega de recuerdo conmemorativo del evento' },
     { icon: 'celebration', text: 'Actividad de integración privada en el establecimiento “La Bienvenida – ¡Que Viva Cuenca por sus Fiestas!”.' }
@@ -91,83 +74,7 @@ const InscripcionForm = () => {
     if (errors.MesaSelected) setErrors(prev => ({ ...prev, MesaSelected: '' }));  
   };  
 
-  // Helper: comprime una imagen usando canvas y devuelve un Blob
-  const compressImage = (file, maxWidth = 1280, maxHeight = 1280, quality = 0.75) => {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        let { width, height } = img;
-        // calcular nuevo tamaño manteniendo aspect ratio
-        if (width > maxWidth || height > maxHeight) {
-          const ratio = Math.min(maxWidth / width, maxHeight / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        // convertir a blob (jpeg) con la calidad indicada
-        canvas.toBlob((blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error('No se pudo comprimir la imagen'));
-        }, 'image/jpeg', quality);
-      };
-      img.onerror = (err) => reject(err);
-      // crear objectURL para la imagen fuente
-      img.src = URL.createObjectURL(file);
-    });
-  };
-
-  const handleFileChange = async (e) => {
-    const selectedFile = e.target.files[0];
-    if (selectedFile) {
-      // Validar tipo y tamaño
-      if (!selectedFile.type.startsWith('image/') && selectedFile.type !== 'application/pdf') {
-        alert('Solo imágenes (PNG, JPG) o PDF. ¡No subas sorpresas!');
-        return;
-      }
-      if (selectedFile.size > 10 * 1024 * 1024) {
-        alert('¡El archivo pesa más de 10MB! Elige algo más ligero.');
-        return;
-      }
-
-      try {
-        let blobToUse = selectedFile;
-        // Si es imagen, comprimirla antes de convertir
-        if (selectedFile.type.startsWith('image/')) {
-          const compressedBlob = await compressImage(selectedFile, 1280, 1280, 0.75);
-          // crear un File para mantener compatibilidad si es necesario
-          blobToUse = new File([compressedBlob], selectedFile.name, { type: 'image/jpeg' });
-          // generar preview desde el blob comprimido
-          const previewUrl = URL.createObjectURL(blobToUse);
-          setFilePreview(previewUrl);
-        } else {
-          // PDF: no comprimir, preview por tipo
-          setFilePreview('pdf');
-        }
-
-        setFile(blobToUse);
-
-        // Convertir el blob/archivo final a base64
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = reader.result; // data:<mime>;base64,AAAA...
-          setFormData(prev => ({ ...prev, Comprobante: result }));
-        };
-        reader.onerror = () => {
-          alert('No se pudo leer el archivo. Intenta de nuevo.');
-        };
-        reader.readAsDataURL(blobToUse);
-
-        if (errors.Comprobante) setErrors(prev => ({ ...prev, Comprobante: '' }));
-      } catch (err) {
-        console.error('Error al comprimir/leer archivo:', err);
-        alert('Error al procesar el archivo. Intenta con otro archivo o reduce su tamaño.');
-      }
-    }
-  };
+  // NOTE: removed payment file upload and related helpers — comprobante is no longer required
 
   // Enviar formulario: inserta la cadena base64 en la columna Comprobante
   const handleSubmit = async (e) => {
@@ -196,11 +103,7 @@ const InscripcionForm = () => {
       return;
     }
 
-    if (!formData.Comprobante) {
-      setErrors(prev => ({ ...prev, Comprobante: '¡El comprobante es obligatorio para validar tu pago!', general: 'Falta el comprobante de pago.' }));
-      scrollToField('Comprobante');
-      return;
-    }
+    // Comprobante (comprobante de pago) ya no es obligatorio — se omite la validación cliente
 
     setLoading(true);
     try {
@@ -235,8 +138,7 @@ const InscripcionForm = () => {
             Celular: formData.Celular,
             Motivacion: formData.Motivacion.trim(),
             MesaSelected: formData.MesaSelected,
-            RazonMesa: formData.RazonMesa.trim(),
-            Comprobante: formData.Comprobante
+            RazonMesa: formData.RazonMesa.trim()
           }]);
 
       if (insertError) {
@@ -256,9 +158,7 @@ const InscripcionForm = () => {
   // Mostrar popup informativo sobre verificación y grupo de WhatsApp
   setShowVerifiedPopup(true);
       // Limpiar formulario
-      setFormData({ Nombres: '', Apellidos: '', Cedula: '', Edad: '', Provincia: '', Canton: '', Barrio: '', Email: '', Celular: '', Motivacion: '', MesaSelected: '', RazonMesa: '', Comprobante: null });
-      setFile(null);
-      setFilePreview(null);
+  setFormData({ Nombres: '', Apellidos: '', Cedula: '', Edad: '', Provincia: '', Canton: '', Barrio: '', Email: '', Celular: '', Motivacion: '', MesaSelected: '', RazonMesa: '' });
       setErrors({});
     } catch (error) {
       console.error('¡Drama en la inscripción!', error);
@@ -272,12 +172,7 @@ const InscripcionForm = () => {
   // Helper: desplaza suavemente al primer campo con error
   const scrollToField = (fieldKey) => {
     try {
-      // Para el comprobante usamos el id del input file
-      if (fieldKey === 'Comprobante') {
-        const el = document.getElementById('file-upload');
-        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus?.(); }
-        return;
-      }
+      // Nota: el campo 'Comprobante' fue eliminado; tratamos cualquier campo igual que otros.
       // Para radios (MesaSelected) nos interesa el primer elemento con ese name
       const els = document.getElementsByName(fieldKey);
       if (els && els.length > 0) {
@@ -312,9 +207,9 @@ const InscripcionForm = () => {
     }
   };
 
-  // Determina si el formulario está completamente válido y tiene comprobante
+  // Determina si el formulario está completamente válido
   const _formErrors = validateForm(formData);
-  const isFormComplete = Object.keys(_formErrors).length === 0 && !!formData.Comprobante;
+  const isFormComplete = Object.keys(_formErrors).length === 0;
 
   if (success) {  
     return (  
@@ -544,109 +439,23 @@ const InscripcionForm = () => {
         {errors.RazonMesa && <p className="text-red-500 text-sm mt-1">{errors.RazonMesa}</p>}  
       </label>  
 
-      {/* Información de Pago - Grid separado */}  
-      <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8">  
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm flex flex-col gap-4 order-2 md:order-1">  
-          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">Información de Pago</h3>  
-          <div className="space-y-3">
-            <p className="text-slate-600 dark:text-slate-400">Realiza el pago de $20.00 y sube tu comprobante para completar la inscripción.</p>
-            <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded-md border border-slate-100 dark:border-slate-700">
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Cuentas para el pago:</p>
-              <ul className="mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-3">
-                <li>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="font-medium">Banco Pichincha — Cuenta de ahorro transaccional</span>
-                      <div className="text-xs mt-1">Número: <span className="font-semibold">2203812125</span> <br/>Cédula: <span className="font-semibold">0105104020</span></div>
-                    </div>
-                      <div className="ml-4 flex-shrink-0 flex flex-col gap-2">
-                        <button type="button" onClick={() => copyToClipboard('2203812125', 'pichincha_num')}
-                          className="text-xs bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1 rounded-md border border-slate-200 dark:border-slate-700">
-                          {copied.pichincha_num ? 'Copiado' : 'Copiar cuenta'}
-                        </button>
-                        <button type="button" onClick={() => copyToClipboard('0105104020', 'pichincha_ced')}
-                          className="text-xs bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1 rounded-md border border-slate-200 dark:border-slate-700">
-                          {copied.pichincha_ced ? 'Copiado' : 'Copiar cédula'}
-                        </button>
-                      </div>
-                  </div>
+      {/* Pago removido: se muestra información y beneficios */}
+      <div className="md:col-span-2">
+        <div className="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm">
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">Información</h3>
+          <p className="text-slate-600 dark:text-slate-400">La inscripción ya no requiere comprobante de pago. Completa el formulario y envía tu registro.</p>
+          <div className="mt-4">
+            <ul className="space-y-3 mt-4 text-slate-600 dark:text-slate-300">
+              {benefits.map((b) => (
+                <li key={b.text} className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-primary">{b.icon}</span>
+                  <span>{b.text}</span>
                 </li>
-                <li>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="font-medium">Cooperativa JEP — Cuenta</span>
-                      <div className="text-xs mt-1">Número: <span className="font-semibold">406087766701</span> <br/>Cédula: <span className="font-semibold">0104635982</span></div>
-                    </div>
-                    <div className="ml-4 flex-shrink-0 flex flex-col gap-2">
-                      <button type="button" onClick={() => copyToClipboard('406087766701', 'jep_num')}
-                        className="text-xs bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1 rounded-md border border-slate-200 dark:border-slate-700">
-                        {copied.jep_num ? 'Copiado' : 'Copiar cuenta'}
-                      </button>
-                      <button type="button" onClick={() => copyToClipboard('0104635982', 'jep_ced')}
-                        className="text-xs bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1 rounded-md border border-slate-200 dark:border-slate-700">
-                        {copied.jep_ced ? 'Copiado' : 'Copiar cédula'}
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              </ul>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Al realizar el pago, guarda el comprobante y súbelo usando el botón "Sube tu comprobante".</p>
-            </div>
+              ))}
+            </ul>
           </div>
-          <div className="mt-2 flex justify-center rounded-lg border-2 border-dashed border-slate-400/50 dark:border-slate-600 p-6">  
-            <div className="text-center">  
-              <span className="material-symbols-outlined text-4xl text-slate-400 mb-4 block">cloud_upload</span>  
-              <div className="flex flex-col items-center text-sm leading-6 text-slate-600 dark:text-slate-400 gap-1">  
-                <label  
-                  htmlFor="file-upload"  
-                  className="relative cursor-pointer rounded-md font-semibold text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 hover:text-primary/80 inline-flex items-center gap-2"  
-                >  
-                  <span>Sube tu comprobante</span>  
-                  <input  
-                    id="file-upload"  
-                    name="file-upload"  
-                    autoComplete="off"  
-                    type="file"  
-                    accept="image/*,.pdf"  
-                    onChange={handleFileChange}  
-                    className="sr-only"  
-                  />  
-                </label>  
-                <p className="pl-1">o arrástralo aquí</p>  
-              </div>  
-              <p className="text-xs leading-5 text-slate-500 dark:text-slate-500 mt-2">PNG, JPG, PDF hasta 10MB</p>  
-              {errors.Comprobante && <p className="text-red-500 text-xs mt-2">{errors.Comprobante}</p>}  
-              {file && (  
-                <div className="mt-4 p-3 bg-slate-100 dark:bg-slate-800 rounded-lg">  
-                  <p className="text-sm text-slate-600 dark:text-slate-300 mb-2">Vista previa:</p>  
-                  {filePreview && filePreview.startsWith('blob:') ? (  
-                    <img src={filePreview} alt="Preview" className="max-w-full h-32 object-contain rounded" />  
-                  ) : filePreview === 'pdf' ? (  
-                    <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">  
-                      <span className="material-symbols-outlined text-red-500">picture_as_pdf</span>  
-                      PDF: {file.name}  
-                    </div>  
-                  ) : (  
-                    <p className="text-sm text-slate-600 dark:text-slate-300">Archivo seleccionado: {file.name}</p>  
-                  )}  
-                </div>  
-              )}  
-            </div>  
-          </div>  
-        </div>  
-
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm order-1 md:order-2">  
-          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">Tu inversión de $20.00 incluye:</h3>  
-          <ul className="space-y-3 mt-4 text-slate-600 dark:text-slate-300">
-            {benefits.map((b) => (
-              <li key={b.text} className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary">{b.icon}</span>
-                <span>{b.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>  
-      </div>  
+        </div>
+      </div>
 
       {/* Botón final - Fuera del grid principal */}  
       <div className="md:col-span-2 flex justify-center p-4">  
